@@ -351,6 +351,14 @@ else
 	echo "Warning: no kicad-cli, nor FreeCAD and Xvfb: no VRML file."
 fi
 
+# Screenshots of the 3D board, from the PCB as saved, with kicad-cli:
+# images/${PCBNAME}-TOP.png and -BOTTOM.png (top and bottom, orthographic) and
+# images/${PCBNAME}.png (perspective, the only raytraced one: about 1-2 minutes).
+# tools/render_views.py frames the perspective view by itself, so a longer or
+# shorter PCB needs no adjustment. The 3D models come from KISYS3DMOD and KILIBPATH.
+echo "Creating the 3D images (top, bottom, perspective)"
+KISYS3DMOD=${KICAD5_3DMODELS} KICADCLI=${KICADCLI} ${PYTHON3} tools/render_views.py ${PCBNAME}.kicad_pcb images/${PCBNAME} --size 1364x804 || { echo "Error on creating the 3D images."; exit 1; }
+
 # Remove the existing
 rm ${PCBNAMEOUT}.zip 2>/dev/null
 echo "Generating JLCPCB Project"

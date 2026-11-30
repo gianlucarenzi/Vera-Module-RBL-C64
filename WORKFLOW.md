@@ -172,7 +172,12 @@ memoria, senza modificare il file: è un ripiego, non sostituisce il punto 8.)
 7. **PDF dello schematico** con eeplot → `VERA-MODULE-RBL.pdf`;
 8. **scheda in 3D**, STEP e VRML, con kicad-cli → `images/VERA-MODULE-RBL.step`
    e `images/VERA-MODULE-RBL.wrl`;
-9. zip del contenuto di `production/` → `<NOME>-v<versione>.zip`.
+9. **immagini 3D** con kicad-cli (`tools/render_views.py`): la scheda dall'alto e
+   dal basso in assonometria ortogonale e una vista prospettica con raytracing
+   (l'unica renderizzata, circa 1-2 minuti), inquadrata dallo script →
+   `images/VERA-MODULE-RBL-TOP.png`, `images/VERA-MODULE-RBL-BOTTOM.png` e
+   `images/VERA-MODULE-RBL.png`;
+10. zip del contenuto di `production/` → `<NOME>-v<versione>.zip`.
 
 Si ferma al primo errore. `<NOME>` è `VERA-MODULE-RBL-C64` per questo progetto.
 
@@ -195,4 +200,4 @@ All'ordine:
 
 Zip, BOM e CPL versionati non vanno nel repository; ci vanno invece i
 sorgenti (schematici, netlist, PCB), `VERA-MODULE-RBL.xml/.csv`,
-`production/`, il PDF, la BOM interattiva e i modelli 3D.
+`production/`, il PDF, la BOM interattiva, i modelli 3D e le immagini 3D.

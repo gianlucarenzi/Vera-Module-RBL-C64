@@ -321,6 +321,13 @@ in memoria, senza modificare il file: è un ripiego, non sostituisce il passo~8.
         \file{VERA-MODULE-RBL.pdf};
   \item \textbf{scheda in 3D}, STEP e VRML, con kicad-cli $\rightarrow$
         \file{images/VERA-MODULE-RBL.step} e \file{images/VERA-MODULE-RBL.wrl};
+  \item \textbf{immagini 3D} con kicad-cli (\file{tools/render\_views.py}): la
+        scheda dall'alto e dal basso in assonometria ortogonale e una vista
+        prospettica con raytracing (l'unica renderizzata, circa 1-2 minuti),
+        inquadrata dallo script $\rightarrow$
+        \file{images/VERA-MODULE-RBL-TOP.png},
+        \file{images/VERA-MODULE-RBL-BOTTOM.png} e
+        \file{images/VERA-MODULE-RBL.png};
   \item zip del contenuto di \file{production/} $\rightarrow$
         \file{<NOME>-v<versione>.zip}.
 \end{enumerate}
@@ -355,6 +362,6 @@ All'ordine:
 
 Zip, BOM e CPL versionati non vanno nel repository; ci vanno invece i sorgenti
 (schematici, netlist, PCB), \file{VERA-MODULE-RBL.xml} e \file{.csv},
-\file{production/}, il PDF, la BOM interattiva e i modelli 3D.
+\file{production/}, il PDF, la BOM interattiva, i modelli 3D e le immagini 3D.
 
 \end{document}
