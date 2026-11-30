@@ -1,7 +1,8 @@
 # -*- coding: utf-8 -*-
 """Photorealistic render of the enclosure with Blender (Cycles): the boards
 from their VRML (colours of the 3D models), the shells and the back panel
-from the STL of tools/make_enclosure.py, brass standoffs, a light studio.
+from the STL of tools/make_enclosure.py, brass standoffs, the two screws of the
+back panel, a light studio.
 
   blender -b -P tools/render_enclosure.py
 
@@ -12,7 +13,7 @@ Environment (all optional):
   RENDER_MODE     still (default), anim (the assembly, frames f*.png to
                   RENDER_FRAMES_DIR) or desk (the computer and the monitors,
                   frames d*.png; DESK_ASSETS, DESK_SCREENS, DESK_MACHINE)
-  RENDER_POSE     still: open (top shell lifted, panel out) or closed
+  RENDER_POSE     still: open (top shell lifted) or closed
   RENDER_FPS, RENDER_SECONDS, RENDER_FRAMES (a-b)   anim: 24, 12, all
   RENDER_COLOR    case colour, sRGB hex (default E3D9C6, RAL 1013 Oyster white)
   RENDER_SAMPLES  Cycles samples (default 128), RENDER_RES  WxH (1920x1080)
@@ -364,6 +365,71 @@ standoffs = [hex_prism(h[0], -h[1], T, T + STANDOFF, 5.5, brass, "standoff%d" % 
              for k, h in enumerate(data["holes"])]
 
 
+def panel_screw_holes(ob):
+    """(x, z, radius) in mm of the round holes through the panel (those of the
+    screws into the DB15 flange): connected strips of side faces (normal across
+    Y) whose ring of vertices on the front face is a circle of 1.2 to 2.2 mm"""
+    import bmesh
+    bm = bmesh.new()
+    bm.from_mesh(ob.data)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-7)       # an STL has no shared vertices
+    bm.normal_update()
+    bm.faces.index_update()
+    y0 = min(v.co.y for v in bm.verts)
+    thick = max(v.co.y for v in bm.verts) - y0
+    mw = ob.matrix_world
+    side = [f for f in bm.faces if abs(f.normal.y) < 0.05]
+    seen, holes = set(), []
+    for f0 in side:
+        if f0.index in seen:
+            continue
+        comp, todo = [], [f0]
+        seen.add(f0.index)
+        while todo:
+            f = todo.pop()
+            comp.append(f)
+            for e in f.edges:
+                for g in e.link_faces:
+                    if g.index not in seen and abs(g.normal.y) < 0.05:
+                        seen.add(g.index)
+                        todo.append(g)
+        ring = {(round((mw @ v.co).x / MM, 3), round((mw @ v.co).z / MM, 3)) for f in comp for v in f.verts
+                if abs(v.co.y - y0) < 0.01 * thick}
+        if len(ring) < 12:
+            continue
+        cx = sum(p[0] for p in ring) / len(ring)
+        cz = sum(p[1] for p in ring) / len(ring)
+        rr = [math.hypot(p[0] - cx, p[1] - cz) for p in ring]
+        r = sum(rr) / len(rr)
+        if 1.2 < r < 2.2 and max(abs(x - r) for x in rr) < 0.03 * r:
+            holes.append((cx, cz, r))
+    bm.free()
+    return holes
+
+
+def cylinder_y(x, z, y0, y1, r, n=24):
+    """a cylinder along Y (mm): vertices and faces"""
+    ring = [(x + r * math.cos(2 * math.pi * k / n), z + r * math.sin(2 * math.pi * k / n)) for k in range(n)]
+    verts = [(px * MM, y0 * MM, pz * MM) for px, pz in ring] + [(px * MM, y1 * MM, pz * MM) for px, pz in ring]
+    faces = [list(range(n - 1, -1, -1)), list(range(n, 2 * n))] + [[k, (k + 1) % n, n + (k + 1) % n, n + k] for k in range(n)]
+    return verts, faces
+
+
+# the two screws that fix the panel to the flange of the DB15: from the port
+# side through the panel (as in tools/enclosure_assembly.py)
+VGA_HEAD_R, VGA_HEAD_H, VGA_L = 2.6, 1.6, 6.0
+screws_vga = []
+if panel:
+    steel = principled("steel", hex_rgb("B9BDC4"), 0.35, 1.0)
+    pb = [panel.matrix_world @ Vector(c) for c in panel.bound_box]
+    py1 = max(p.y for p in pb) / MM                      # outer face of the panel
+    for k, (hx, hz, hr) in enumerate(panel_screw_holes(panel)):
+        v1, f1 = cylinder_y(hx, hz, py1 - VGA_L, py1, hr - 0.2)         # shank
+        v2, f2 = cylinder_y(hx, hz, py1, py1 + VGA_HEAD_H, VGA_HEAD_R)  # head
+        screws_vga.append(mesh_object("screw_vga%d" % k, v1 + v2, f1 + [[i + len(v1) for i in f] for f in f2], steel, smooth=False))
+    print("panel screws: %d" % len(screws_vga))
+
+
 def world_box(obs):
     bpy.context.view_layer.update()
     pts = [o.matrix_world @ Vector(c) for o in obs for c in o.bound_box]
@@ -512,8 +578,6 @@ PORT_SIDE = Vector((0.55, 0.65, 0.52))      # three quarters from the port side,
 if env("RENDER_MODE", "still") == "still":
     if POSE == "open":
         top.location.z += 45 * MM
-        if panel:
-            panel.location.y += 30 * MM
     aim(PORT_SIDE, world_box(shells))
     scene.render.filepath = OUT
     print("rendering %dx%d, %d samples, to %s" % (w, h, scene.cycles.samples, OUT))
@@ -577,7 +641,7 @@ if env("RENDER_MODE", "still") == "desk":
     shift = Vector((finger.x + info["slot_cart_x"], finger.y + INSERT, lo.z / MM))
     # the module (enclosure, boards, standoffs), lifted, moves too, towards
     # the computer
-    vera = shells + board_obs + standoffs + hdmi_obs
+    vera = shells + board_obs + standoffs + hdmi_obs + screws_vga
     vera_home = {o.name: o.location.copy() for o in vera}
     def to_world(p):
         return (turn @ Vector(p) + shift) * MM
@@ -663,29 +727,34 @@ first, last = (int(x) for x in env("RENDER_FRAMES", "1-%d" % TOTAL).split("-"))
 FRAMES_DIR = os.path.abspath(env("RENDER_FRAMES_DIR", "frames"))
 os.makedirs(FRAMES_DIR, exist_ok=True)
 
-# (objects, exploded offset in mm, start s, end s)
-groups = [(board_obs, (0, 0, 70), 0.6, 2.2),
-          (standoffs, (0, 0, 50), 1.8, 3.0),
-          (hdmi_obs, (0, 0, 90), 2.6, 4.2),
-          ([top], (0, 0, 120), 4.0, 5.8)]
-if panel:
-    groups.append(([panel], (0, 60, 0), 5.6, 7.2))
-home = {o.name: o.location.copy() for g in groups for o in g[0]}
-# boxes of the moving groups, closed, for the framing: the boards as the
-# space they fill inside the case (a VRML may carry stray parts)
+# Each group: (objects, legs, box). A leg is an exploded offset in mm that
+# the group loses between two times (s); the offsets of the legs add up.
+# The panel goes onto the connectors of the board from the port side, in the
+# air, with its two screws; then the board carries it down into the lower
+# shell (its slot), the standoffs, the HDMI board and the upper shell follow.
+# The box (home position) is that of the objects: the boards as the space they
+# fill inside the case (a VRML may carry stray parts), for the framing.
+UP = (0, 0, 70)
 inner = lambda z0, z1: (Vector((lo.x, lo.y, z0 * MM)), Vector((hi.x, hi.y, z1 * MM)))
-gbox = [inner(0, T + 10), world_box(standoffs), inner(T + STANDOFF, T + STANDOFF + 12), world_box([top])]
+groups = [(board_obs, [(UP, 2.1, 3.7)], inner(0, T + 10)),
+          (standoffs, [((0, 0, 50), 3.3, 4.5)], world_box(standoffs)),
+          (hdmi_obs, [((0, 0, 90), 4.1, 5.7)], inner(T + STANDOFF, T + STANDOFF + 12)),
+          ([top], [((0, 0, 120), 5.5, 7.3)], world_box([top]))]
 if panel:
-    gbox.append(world_box([panel]))
+    groups.append(([panel], [((0, 60, 0), 0.3, 1.3), (UP, 2.1, 3.7)], world_box([panel])))
+if screws_vga:
+    groups.append((screws_vga, [((0, 90, 0), 1.3, 2.1), (UP, 2.1, 3.7)], world_box(screws_vga)))
+home = {o.name: o.location.copy() for g in groups for o in g[0]}
 
 
 def pose(t):
     """parts and camera at time t (s)"""
     blo, bhi = Vector(lo), Vector(hi)
-    for (obs, off, t0, t1), (glo, ghi) in zip(groups, gbox):
-        k = 1 - ease((t - t0) / (t1 - t0))
-        d = Vector(off) * MM * k
-        for o in obs:
+    for objs, legs, (glo, ghi) in groups:
+        d = Vector((0, 0, 0))
+        for off, t0, t1 in legs:
+            d += Vector(off) * MM * (1 - ease((t - t0) / (t1 - t0)))
+        for o in objs:
             o.location = home[o.name] + d
         for c in (glo + d, ghi + d):
             blo = Vector((min(blo.x, c.x), min(blo.y, c.y), min(blo.z, c.z)))
