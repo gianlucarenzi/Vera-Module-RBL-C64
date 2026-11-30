@@ -3,51 +3,32 @@
 Cose note che non bloccano la produzione ma vanno tenute presenti. Per ogni voce:
 dove si vede, da quando c'è, cosa fare.
 
-## Ferrite L1: valore diverso tra schematico e PCB
+Nessuna differenza aperta: `kicadcli pcb check VERA-MODULE-RBL.kicad_pcb VERA-MODULE-RBL.sch`
+dà 0 differenze.
 
-Stato al 2026-11-30. Il controllo
-`kicadcli pcb check VERA-MODULE-RBL.kicad_pcb VERA-MODULE-RBL.sch` (presenza dei
-componenti, footprint, valori e collegamenti) trova **solo** questa differenza.
+## Ferrite L1: 800 mA bastano (risolto il 2026-11-30)
 
-| | Schematico, netlist, BOM e CPL (quello che si ordina) | PCB (`VERA-MODULE-RBL.kicad_pcb`) |
-|---|---|---|
-| Valore | `FB0805100R100MHZ800mA` | `FB0805100R100MHZ4A` |
-| Parte | LCSC **C1015**, Basic: 100 Ω @ 100 MHz, 150 mΩ, **800 mA**, 0805 | il pezzo precedente, LCSC C15957: 100 Ω @ 100 MHz, 20 mΩ, **4 A**, 0805 |
-| Footprint | `Inductor_SMD:L_0805_2012Metric_Pad1.15x1.40mm_HandSolder` | lo stesso |
+Il PCB riportava ancora il valore del pezzo precedente, `FB0805100R100MHZ4A`
+(LCSC C15957, 4 A), mentre schematico, netlist, BOM e CPL usano da tempo
+`FB0805100R100MHZ800mA` (LCSC **C1015**, Basic: 100 Ω @ 100 MHz, 150 mΩ, 800 mA, 0805).
+La differenza nasce dal commit `62ed0d0` (2026-11-15, "BOM: Basic JLCPCB parts
+instead of Extended, two part fixes"), che ha cambiato lo schematico senza
+riallineare il PCB. Deciso di tenere C1015 e di allineare il PCB: il valore del testo (layer `B.Fab`) è
+stato cambiato in `FB0805100R100MHZ800mA`; footprint e posizione sono gli stessi, quindi
+Gerber e CPL non cambiano. La BOM interattiva (`ibom/ibom.html`) è stata rigenerata.
 
-**Dove.** L1 è nel foglio `busdecoder.sch`: collega la rete `3V3` alla rete
-`/BusDecoder/VDD3P3`, cioè ai pin 2 e 3 di U7 (ESP32-S3FN8), con C15 e C16.
+**Perché 800 mA bastano.** L1 è nel foglio `busdecoder.sch` e collega la rete `3V3` alla
+rete `/BusDecoder/VDD3P3`, cioè solo ai pin 2 e 3 di U7 (ESP32-S3FN8, dominio
+analogico) con C15 e C16. Gli altri pin di alimentazione di U7 e il resto della scheda
+sono direttamente sul `3V3`: L1 non porta la corrente della scheda. Datasheet ESP32-S3
+v2.2 (`ESP32-S3_Datasheet.pdf`): corrente d'ingresso cumulativa richiesta 0,5 A
+(Tab. 5-2); picco dell'intero chip in TX 340 mA in Wi-Fi 802.11b a 21 dBm e 335 mA in
+BLE a 21 dBm (Tab. 5-7 e 5-8). Il datasheet non dà la ripartizione per pin, ma il totale
+del chip è un limite superiore per L1: 800 mA sono 2,35 volte quel valore, e la caduta
+con 150 mΩ è al massimo 51 mV (3,3 V → circa 3,25 V, dentro 3,0–3,6 V).
 
-**Origine.** Il commit `62ed0d0` (2026-11-15, "BOM: Basic JLCPCB parts instead of
-Extended, two part fixes") ha sostituito nello schematico la ferrite da 4 A (C15957)
-con quella da 800 mA (C1015, Basic) e la netlist è stata rigenerata. Il PCB non è
-stato riallineato alla netlist: il footprint è lo stesso e il valore è solo un testo,
-quindi nel PCB è rimasto il vecchio.
-
-**Effetti.**
-
-- L'ordine JLCPCB (BOM e CPL) usa C1015, 800 mA: la BOM nasce dallo schematico.
-- Gerber e CPL non cambiano: stesso footprint, stessa posizione. Il testo del valore
-  è sul layer `B.Fab`, che non è nella serigrafia.
-- La BOM interattiva (`ibom/ibom.html`) è generata dal PCB, senza file di netlist
-  (vedi `ibom.config.ini`), e quindi mostra il valore del PCB, `FB0805100R100MHZ4A`.
-
-**Da decidere.**
-
-1. Se 800 mA bastano per L1. Cambiano la resistenza, 150 mΩ invece di 20 mΩ, e il
-   limite di corrente, 800 mA invece di 4 A; a 0,5 A, per esempio, cadono 75 mV invece
-   di 10 mV. Il carico è il picco di assorbimento dei pin VDD3P3 di U7 (datasheet in
-   `ESP32-S3_Datasheet.pdf`) più C15 e C16.
-2. Poi allineare i due lati:
-   - si tiene C1015: aggiornare il valore nel PCB (Pcbnew, Strumenti → Carica netlist,
-     come al punto 6 del `WORKFLOW.md`), salvare e rilanciare `./output_job.sh <versione>`;
-   - si torna a C15957 (4 A): cambiare il simbolo di L1 nello schematico
-     (`FB0805100R100MHZ4A` nella libreria `RetroBitLab`), rifare
-     `./check_jlcpcb_stock.sh` e rigenerare.
-
-Uscita del controllo:
-
-```
-L1: value sch 'FB0805100R100MHZ800mA' / pcb 'FB0805100R100MHZ4A'
-1 difference(s)
-```
+**Se servisse una ferrite da 4 A.** Su JLCPCB (controllo del 2026-11-30) le uniche ferriti
+Basic sono C1015 (0805, 800 mA), C1017 (0805, 500 mA), C14709 (0603, 2 A) e C1002 (0603,
+200 mA): nessuna 0805 Basic arriva a 2 A. Tutte le 0805 da 4 A sono Extended; la migliore
+è C15957 (TDK MPZ2012S101AT000, 20 mΩ), già nella libreria RetroBitLab come
+`FB0805100R100MHZ4A`: basta cambiare il simbolo di L1 e rifare `./check_jlcpcb_stock.sh`.
