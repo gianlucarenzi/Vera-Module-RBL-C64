@@ -2,8 +2,8 @@
 # Enclosure of the VERA module: two 3D-printable shells, made with FreeCAD
 # from the KiCad 5 PCB and its STEP, with room for the VERA-HDMI-Expansion.
 # Two variants: an open window on the port side (NAME), or the same shells
-# closed there by a snap-in back panel with a hole for each port
-# (NAME-backpanel).
+# closed there by a back panel with a hole for each port, screwed to the board
+# and held in slots by the two shells (NAME-backpanel).
 # See enclosure/README.md.
 #
 # Usage: tools/make_enclosure.sh CUT_Y [--no-anim]

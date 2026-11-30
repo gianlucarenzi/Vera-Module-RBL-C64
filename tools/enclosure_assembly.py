@@ -1,7 +1,15 @@
 # -*- coding: utf-8 -*-
-"""Assembly of the enclosure made by tools/make_enclosure.py, step by step:
-lower shell, board, standoffs, VERA-HDMI-Expansion, upper shell closing
-and, in the back panel variant, the panel snapping into the port side.
+"""Assembly of the enclosure made by tools/make_enclosure.py, step by step.
+
+Open variant: the board into the lower shell, the standoffs, the
+VERA-HDMI-Expansion, the upper shell, the screws.
+
+Back panel variant: the panel goes from the port side onto the connectors of
+the board and is screwed to the flange of the DB15 with its two screws; the
+board with the panel goes down into the lower shell, the panel into its slot;
+then the standoffs, the HDMI board (its connector into the open top of the
+panel), the upper shell, which comes down over the panel and catches it in
+its own slot, and at last the screws (4 M3 from below, 4 M3 from above).
 
 As a FreeCAD macro (Macro > Macros..., or run it from the Python console):
 open enclosure/<name>.FCStd first, then run this file: it animates the
@@ -55,6 +63,45 @@ if "Standoffs" not in obj:
     obj["Standoffs"] = so
 standoffs = obj["Standoffs"]
 
+# screws, drawn as plain cylinders: M3 from below (10 mm) and from above (14 mm)
+# on the holes, and the two of the panel on the screw holes of the DB15 flange
+M3_R, M3_HEAD_R, M3_HEAD_H = 1.5, 2.75, 2.0
+VGA_R, VGA_HEAD_R, VGA_HEAD_H, VGA_L = 1.4, 2.6, 1.6, 6.0
+z_floor_out, z_roof_out = bottom.Shape.BoundBox.ZMin, top.Shape.BoundBox.ZMax
+bolt = []
+for e in bottom.Shape.Edges:
+    if hasattr(e.Curve, "Radius") and abs(e.Curve.Radius - 1.6) < 0.01:
+        c = e.Curve.Center
+        if (round(c.x, 1), round(c.y, 1)) not in [(round(b.x, 1), round(b.y, 1)) for b in bolt]:
+            bolt.append(c)
+low = up = vga = None
+for c in bolt:
+    shape = Part.makeCylinder(M3_R, 10.0, V(c.x, c.y, z_floor_out)).fuse(
+        Part.makeCylinder(M3_HEAD_R, M3_HEAD_H, V(c.x, c.y, z_floor_out - M3_HEAD_H)))
+    low = shape if low is None else low.fuse(shape)
+    shape = Part.makeCylinder(M3_R, 14.0, V(c.x, c.y, z_roof_out - 14.0)).fuse(
+        Part.makeCylinder(M3_HEAD_R, M3_HEAD_H, V(c.x, c.y, z_roof_out)))
+    up = shape if up is None else up.fuse(shape)
+if panel is not None:
+    y_out_panel = panel.Shape.BoundBox.YMax
+    seen = []
+    for e in panel.Shape.Edges:
+        if hasattr(e.Curve, "Radius") and 1.7 < e.Curve.Radius < 1.9 and abs(abs(e.Curve.Axis.y) - 1) < 0.05:
+            c = e.Curve.Center
+            if (round(c.x, 1), round(c.z, 1)) in seen:
+                continue
+            seen.append((round(c.x, 1), round(c.z, 1)))
+            shape = Part.makeCylinder(VGA_R, VGA_L, V(c.x, y_out_panel - VGA_L, c.z), V(0, 1, 0)).fuse(
+                Part.makeCylinder(VGA_HEAD_R, VGA_HEAD_H, V(c.x, y_out_panel, c.z), V(0, 1, 0)))
+            vga = shape if vga is None else vga.fuse(shape)
+screws_low = screws_up = screws_vga = None
+for label, shape in (("Screws_low", low), ("Screws_up", up), ("Screws_VGA", vga)):
+    if shape is not None:
+        s = doc.addObject("Part::Feature", label)
+        s.Shape = shape
+        obj[label] = s
+screws_low, screws_up, screws_vga = obj.get("Screws_low"), obj.get("Screws_up"), obj.get("Screws_VGA")
+
 
 
 def light(o):
@@ -86,8 +133,9 @@ if not frames and os.environ.get("ENC_FULL") != "1":
         hdmi = light(hdmi)
 
 colours = {"Bottom": (0.25, 0.25, 0.28), "Top": (0.20, 0.35, 0.65), "Board": (0.10, 0.45, 0.25),
-           "HDMI": (0.10, 0.40, 0.55), "Standoffs": (0.85, 0.85, 0.80), "Panel": (0.80, 0.45, 0.15)}
-for o in (bottom, top, board, hdmi, standoffs, panel):
+           "HDMI": (0.10, 0.40, 0.55), "Standoffs": (0.85, 0.85, 0.80), "Panel": (0.80, 0.45, 0.15),
+           "Screws_low": (0.62, 0.62, 0.66), "Screws_up": (0.62, 0.62, 0.66), "Screws_VGA": (0.62, 0.62, 0.66)}
+for o in (bottom, top, board, hdmi, standoffs, panel, screws_low, screws_up, screws_vga):
     if o is not None:
         o.ViewObject.ShapeColor = colours[o.Label.replace("_light", "")]
         o.ViewObject.Visibility = True
@@ -95,15 +143,38 @@ for o in (bottom, top, board, hdmi, standoffs, panel):
 top.ViewObject.Transparency = 35
 
 view = Gui.ActiveDocument.ActiveView
-# (part, start offset): from above, the panel from the port side (+Y)
-STEPS = [(board, V(0, 0, 70)), (standoffs, V(0, 0, 50)), (hdmi, V(0, 0, 90)), (top, V(0, 0, 120)),
-         (panel, V(0, 60, 0))]
+# The timeline: a list of steps, each a list of (part, start offset, end offset);
+# the parts of a step move together. The board waits BOARD_UP above the case.
+BOARD_UP = 70
+UP, DOWN = V(0, 0, BOARD_UP), V(0, 0, 0)
+
+
+def step(*items):
+    return [i for i in items if i[0] is not None]
+
+
+STEPS = [s for s in (
+    # the panel onto the connectors of the board, outside the case, from the port side (+Y)
+    step((panel, V(0, 70, BOARD_UP), UP)),
+    # its two screws into the flange of the DB15
+    step((screws_vga, V(0, 45, BOARD_UP), UP)),
+    # the board with the panel into the lower shell: the panel goes into its slot
+    step((board, UP, DOWN), (panel, UP, DOWN), (screws_vga, UP, DOWN)),
+    # the standoffs, then the HDMI board on them
+    step((standoffs, V(0, 0, 50), DOWN)),
+    step((hdmi, V(0, 0, 90), DOWN)),
+    # the upper shell comes down over the panel and catches it in its slot
+    step((top, V(0, 0, 120), DOWN)),
+    # the screws, 4 from above and 4 from below
+    step((screws_up, V(0, 0, 40), DOWN), (screws_low, V(0, 0, -40), DOWN)),
+) if s]
 
 
 # a shape moved with translated() keeps that move in its Placement (the
 # STEP of each board is moved onto the board outline): add to it, never
 # replace it
-home = {o.Name: o.Placement.copy() for o in (bottom, top, board, hdmi, standoffs, panel) if o is not None}
+home = {o.Name: o.Placement.copy() for o in (bottom, top, board, hdmi, standoffs, panel, screws_low, screws_up, screws_vga)
+        if o is not None}
 
 
 def place(o, d):
@@ -119,15 +190,16 @@ def place(o, d):
 # side, to see the panel going in.
 look = V(-0.55, -0.65, -0.52) if panel is not None else V(-1, 1, -1)
 look.normalize()
-movers = [o for o, d in STEPS if o is not None]
+movers = [o for s in STEPS for o, d0, d1 in s]
 bb = App.BoundBox()
 for o in [bottom] + movers:
     bb.add(o.Shape.BoundBox)                    # closed
-for o, d in STEPS:
-    if o is not None:
-        e = App.BoundBox(o.Shape.BoundBox)
-        e.move(d)
-        bb.add(e)                               # exploded
+for s in STEPS:
+    for o, d0, d1 in s:
+        for d in (d0, d1):
+            e = App.BoundBox(o.Shape.BoundBox)
+            e.move(d)
+            bb.add(e)                           # exploded
 right = look.cross(V(0, 0, 1))
 right.normalize()
 up = right.cross(look)
@@ -150,8 +222,13 @@ def camera():
     cam.height.setValue(max(h, w * IMG_H / IMG_W) * 1.06)
 
 
-for o, d in STEPS:
-    place(o, d)
+start = {}
+for s in STEPS:
+    for o, d0, d1 in s:
+        start.setdefault(o.Name, d0)
+for s in STEPS:
+    for o, d0, d1 in s:
+        place(o, start[o.Name])
 Gui.updateGui()
 camera()
 n = [0]
@@ -169,11 +246,10 @@ def shot():
 
 for _ in range(8):
     shot()
-for o, d in STEPS:
-    if o is None:
-        continue
+for s in STEPS:
     for k in range(1, 21):
-        place(o, d * (1 - k / 20.0) ** 2)       # slows down at the end
+        for o, d0, d1 in s:
+            place(o, d1 + (d0 - d1) * (1 - k / 20.0) ** 2)      # slows down at the end
         shot()
     for _ in range(4):
         shot()

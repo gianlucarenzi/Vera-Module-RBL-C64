@@ -8,8 +8,10 @@ cambia la scheda.
 Ogni build produce **due varianti**:
 - **aperta**: sul lato porte un'unica finestra;
 - **con pannello posteriore** (`-backpanel`): gli stessi gusci, con la finestra
-  chiusa da un pannello separato che ha un foro per ogni porta e si aggancia a
-  scatto. Si può montare anche dopo, a involucro chiuso.
+  chiusa da un pannello separato che ha un foro per ogni porta. Il pannello si
+  avvita alla scheda con le viti del DB15 VGA e i due gusci lo bloccano in
+  scanalature, come la lama di una ghigliottina; nessun innesto a scatto. Il
+  retro dell'involucro è più spesso di circa 1 mm, per contenere le scanalature.
 
 | File | Contenuto |
 |---|---|
@@ -20,10 +22,10 @@ Ogni build produce **due varianti**:
 | `VERA-RBL-C64-enclosure-assembly.gif` | simulazione dell'assemblaggio |
 | `VERA-RBL-C64-enclosure-backpanel-bottom.stl` / `.step` | guscio inferiore della variante con pannello |
 | `VERA-RBL-C64-enclosure-backpanel-top.stl` / `.step` | guscio superiore della variante con pannello |
-| `VERA-RBL-C64-enclosure-backpanel-panel.stl` / `.step` | pannello posteriore a scatto |
+| `VERA-RBL-C64-enclosure-backpanel-panel.stl` / `.step` | pannello posteriore, da avvitare al DB15 e tenuto dalle scanalature dei gusci |
 | `VERA-RBL-C64-enclosure-backpanel.FCStd` | documento FreeCAD della variante con pannello |
 | `VERA-RBL-C64-enclosure-backpanel-light.FCStd` | lo stesso, con le schede semplificate |
-| `VERA-RBL-C64-enclosure-backpanel-assembly.gif` | assemblaggio, con il pannello che entra |
+| `VERA-RBL-C64-enclosure-backpanel-assembly.gif` | assemblaggio, con il pannello avvitato alla scheda |
 | `board.json` | dati presi dal PCB (contorno, fori, componenti) |
 | `VERA-RBL-C64-module.FCStd` | il modulo come un'unica App::Part: scheda, HDMI, distanziali, gusci e pannello (variante `-backpanel`); origine sulla punta del pettine |
 | `VERA-RBL-C64-in-C64.FCStd` | il modulo inserito nel C64: case e tastiera della scena del teaser, scheda madre sulle torrette del case, pettine nella porta di espansione. Serve a controllare gli ingombri |
@@ -156,37 +158,61 @@ usano Placement, ViewObject e `saveImage`. Sono tutte funzioni presenti dalla 0.
 
 ## Pannello posteriore
 
-- **Finestra:** come nella variante aperta, ma scende fino al fondo.
-- **Pannello:**
-  - un tassello che entra nella finestra con 0,2 mm di gioco per lato;
-  - una cornice esterna di 1,5 mm, spessa 1,2 mm, che appoggia sulla parete e
-    fa da battuta;
-  - un **foro per ogni porta**, con 0,5 mm di tolleranza per lato. Il foro è
-    l'ingombro, visto di fronte, di tutto ciò che del connettore sta davanti
-    alla faccia interna della parete; per un connettore arretrato, dei suoi
-    1,5 mm anteriori;
-  - un connettore senza modello 3D (il jack audio J7) ha un foro grande come la
-    sua impronta e alto 6 mm.
-- **Aggancio a scatto:** 2 linguette sul fondo e 2 sotto il coperchio
-  (6 × 10 mm, spesse 1 mm), che entrano nell'involucro. In punta hanno un dente
-  con rampa d'invito che scatta in una feritoia del fondo (o del coperchio):
-  - il pannello **si monta da fuori a involucro chiuso**, spingendolo finché
-    scatta;
-  - **si toglie** premendo i denti attraverso le feritoie con una punta e
-    tirandolo fuori.
-- **Posizione delle linguette:** lo script le mette dove la linguetta, anche
-  piegata dal dente, non tocca componenti, colonnine o appoggi, e dove il
-  pannello non ha fori. Stampa le coordinate KiCad x scelte.
-- **Stampa:** il pannello si stampa con la cornice sul piatto e le linguette in
-  verticale. Le linguette si flettono lungo gli strati, quindi è meglio il
-  **PETG** (o l'ABS): il PLA è più fragile.
+Una lastra da **1,6 mm** che chiude la finestra. Non ci sono parti a scatto (si
+spezzerebbero lungo gli strati di stampa): il pannello è **avvitato alla scheda**
+e **tenuto come la lama di una ghigliottina** dalle scanalature dei due gusci.
+
+- **Piano del pannello:** la faccia anteriore della flangia del connettore più
+  grande che esce dal bordo (il DB15 VGA), trovata dallo STEP. Il pannello poggia
+  su quella flangia. Se non c'è, sta sulla faccia interna della parete.
+- **Viti:** due fori sui fori della flangia del DB15 (raggio della vite più 0,2 mm
+  di gioco). Il pannello si fissa alla scheda con le due viti del DB15, quindi i
+  gusci arrivano **con il pannello già montato**.
+- **Fori delle porte:** uno per porta, con 0,5 mm di tolleranza per lato. Il foro
+  è l'ingombro, visto di fronte, di tutto ciò che del connettore sta davanti al
+  piano del pannello; per il DB15 è la conchiglia a D, non la flangia. Un
+  connettore senza modello 3D (il jack audio J7) ha un foro grande come la sua
+  impronta e alto 6 mm. Tra un foro e il bordo non restano strisce sotto
+  `MIN_RIB` (1,2 mm): in quel caso il foro arriva al bordo.
+- **Scanalature:** larghe **2,0 mm** (0,2 mm di gioco per lato) e profonde
+  **1,5 mm**, a metà del piano del pannello:
+  - sotto la finestra, nella soglia del guscio inferiore (fino al piano di
+    divisione, più 1,5 mm sotto);
+  - ai due lati della finestra, negli stipiti;
+  - sopra, nell'architrave del guscio superiore. L'architrave c'è dove sopra i
+    componenti resta spazio; sopra il connettore HDMI, che scende nell'apertura in
+    alto del pannello, il pannello è più basso e non c'è scanalatura.
+  Lo script stampa gli intervalli x con e senza scanalatura superiore. Verso
+  l'esterno restano 0,8 mm di parete.
+- **Giochi:** 0,3 mm tra il bordo laterale del pannello e il fondo delle
+  scanalature, per lato; 0,3 mm (`PANEL_Z_TOL`) sotto la scanalatura superiore, così
+  il guscio superiore chiude a filo. Smusso di **0,5 mm** sul bordo inferiore, su
+  entrambe le facce, per l'entrata nella scanalatura.
+- **Retro più lungo:** il piano del pannello cade nella parete, quindi nella
+  variante con pannello il retro è più spesso (circa 0,9 mm per questa scheda) per
+  contenere le scanalature. La variante aperta non cambia. Lo script controlla che
+  nessuna colonnina di una vite M3 stia a meno di **3,5 mm** dal piano del
+  pannello (`BOSS_CLEARANCE`) e lo scrive nel log.
+- **Montaggio** (`-backpanel-assembly.gif`):
+  1. guscio inferiore;
+  2. il pannello sul DB15, con le sue due viti;
+  3. scheda e pannello scendono insieme nel guscio inferiore: il pannello entra
+     nella scanalatura della soglia;
+  4. distanziali M3 F/F da 14 mm sui fori della scheda;
+  5. scheda HDMI, con il suo connettore nell'apertura in alto del pannello;
+  6. guscio superiore, che scende e prende il pannello nelle sue scanalature;
+  7. viti M3 da sotto e da sopra.
+
+  Si smonta al contrario.
 
 ## Misure
 
 Per cambiare le misure si modificano le costanti in testa a
 `tools/make_enclosure.py`: `WALL`, `GAP`, `LIP`, `CLEAR`, `STANDOFF`, `VENT_*`,
-`PIN_HOLE`, `SUP_*` (appoggi), `PANEL_TOL`, `PORT_TOL`, `FLANGE*`, `SNAP_*`,
-`MIN_RIB` (pannello).
+`PIN_HOLE`, `SUP_*` (appoggi) e, per il pannello, `PANEL_T` (spessore),
+`PANEL_SLOT_W` / `PANEL_SLOT_D` (scanalature), `PANEL_SKIN_OUT`, `PANEL_SKIN_Z`,
+`PANEL_SIDE_CLR`, `PANEL_Z_TOL` (giochi), `PANEL_CHAMFER`, `BOSS_CLEARANCE`,
+`PORT_TOL`, `NO_MODEL_H`, `MIN_RIB`, `TOP_CLEAR`, `SCREW_PLAY`.
 
 ## Per un'altra scheda
 
@@ -207,10 +233,6 @@ PETG con layer da 0,2 mm:
 
 | Pezzo | Sul piatto | Note |
 |---|---|---|
-| guscio inferiore | il fondo | finestra, fessura del pettine e bordino sono aperti verso l'alto; le feritoie degli agganci sono fori passanti |
-| guscio superiore | il coperchio (capovolto) | la finestra arriva al coperchio, quindi non c'è un ponte; colonnine, pioli, griglie a 45° e feritoie partono dal piatto |
-| pannello | la cornice | i fori sono passanti e le linguette crescono in verticale; l'unico sbalzo è la faccia di ritenuta del dente (0,9 mm) |
-
-Tra un foro del pannello e il bordo del tassello non restano strisce sottili
-(meno di `MIN_RIB` = 1,2 mm): in quel caso il foro arriva fino al bordo, e la
-cornice resta intera. Per il pannello è meglio il PETG, vedi sopra.
+| guscio inferiore | il fondo | finestra, fessura del pettine, bordino e scanalatura del pannello sono aperti verso l'alto |
+| guscio superiore | il coperchio (capovolto) | l'architrave sopra la finestra poggia sul piatto, quindi non ci sono ponti; colonnine, pioli, griglie a 45° e scanalature partono dal piatto |
+| pannello | la faccia grande | lastra piana da 1,6 mm: fori passanti, nessuno sbalzo e nessuna parte flessibile |

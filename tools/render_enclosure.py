@@ -353,7 +353,7 @@ else:
 
 case_rgb = hex_rgb(env("RENDER_COLOR", "E3D9C6"))
 mat_z = case_material("case", case_rgb, "Z")         # shells: layers along Z
-mat_y = case_material("panel", case_rgb, "Y")        # panel printed on its flange
+mat_y = case_material("panel", case_rgb, "Y")        # panel printed flat (its large face on the bed)
 prefix = "enclosure/%s%s" % (NAME, "-backpanel" if VARIANT == "backpanel" else "")
 bottom = import_stl(prefix + "-bottom.stl", mat_z)
 top = import_stl(prefix + "-top.stl", mat_z)
