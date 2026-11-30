@@ -186,13 +186,18 @@ if [ ! -d "${KICAD5_3DMODELS}" ]; then
 	fi
 fi
 
-ARGS_NUM=$#
-# Lanciare con la versione del PCB!!
-
-if [ ${ARGS_NUM} -lt 1 ]; then
-	echo "Need the PCB Version!"
+# La revisione del PCB e' il Rev del titolo dello schematico: uguale in tutti i
+# fogli e nel PCB. tools/set_revision.py controlla che coincidano e si ferma
+# se no; per cambiarla si lancia tools/set_revision.py X.Y (con KiCad chiuso).
+# Come argomento si puo' ancora passare la versione, ma deve essere quella
+# del progetto: uno zip v1.2 non puo' uscire da un PCB che dice 1.1.
+PCBVER=$(${PYTHON3} tools/set_revision.py --get) || exit 1
+if [ $# -ge 1 ] && [ "$1" != "${PCBVER}" ]; then
+	echo "ERROR: version $1 asked, but the revision of the project is ${PCBVER}."
+	echo "Run tools/set_revision.py $1 first, or run output_job.sh without arguments."
 	exit 1
 fi
+echo "PCB revision: ${PCBVER}"
 
 # Need KiCAD CLI from a v7+ version installed
 KICADCLI=$(which kicad-cli)
@@ -203,8 +208,6 @@ if [ "${KICADCLI}" == "" ]; then
 	exit 1
 fi
 
-# La versione e' il primo argomento
-PCBVER=$1
 PCBNAMEOUT=${PCBNAMEOUT}-v${PCBVER}
 
 # L'XML della BOM viene rigenerato ogni volta dagli schematici, cosi' non

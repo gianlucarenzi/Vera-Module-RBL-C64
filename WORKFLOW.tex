@@ -108,7 +108,7 @@ KiCad: li genera tutti \file{output\_job.sh} al passo~10, sempre dai sorgenti.
 \node[wfstep,  below=of s6] (s7) {7. Sbroglio};
 \node[check, below=of s7] (s8) {8. Riempimento aree e DRC};
 \node[wfstep,  below=of s8] (s9) {9. Salvataggio del PCB};
-\node[wfstep,  below=of s9] (s10) {10. \texttt{./output\_job.sh <versione>}};
+\node[wfstep,  below=of s9] (s10) {10. \texttt{./output\_job.sh}};
 \node[done,  below=of s10] (s11) {11. Consegna: zip, BOM, CPL};
 
 \foreach \a/\b in {s1/s2, s2/s3, s3/s4, s4/s5, s5/s6, s6/s7, s7/s8, s8/s9, s9/s10, s10/s11}
@@ -286,16 +286,27 @@ estremità delle piste come ottagoni): il riferimento resta il DRC.
 Il \file{.kicad\_pcb} si salva sempre corretto (DRC pulito) e \textbf{con le
 aree riempite}: Gerber, 3D e CPL vengono generati dal file così come è salvato.
 
-\file{REFILL\_ZONES=1 ./output\_job.sh <versione>} riempie di nuovo le aree solo
+\file{REFILL\_ZONES=1 ./output\_job.sh} riempie di nuovo le aree solo
 in memoria, senza modificare il file: è un ripiego, non sostituisce il passo~8.
 
 % ---------------------------------------------------------------------------
 \section{Generazione dei file di produzione}
 
 \begin{lstlisting}[style=shell]
+tools/set_revision.py 1.2        # solo se la revisione cambia (KiCad chiuso)
 ./check_jlcpcb_stock.sh          # di nuovo, lo stock cambia nel tempo
-./output_job.sh <versione>       # es. ./output_job.sh 4
+./output_job.sh                  # la revisione la legge dal progetto
 \end{lstlisting}
+
+La \textbf{revisione del PCB} è una sola: il \file{Rev} del titolo dello
+schematico radice, lo stesso del PDF, del \file{gbrjob} e della BOM interattiva.
+\file{tools/set\_revision.py X.Y} la scrive in tutti i fogli, nel titolo del PCB
+e nei title block della netlist, con la data di oggi (e nel testo
+\file{PCB V<rev>}, se la scheda ne ha uno). Va lanciato con KiCad chiuso e prima
+di \file{output\_job.sh}, che legge la revisione dal progetto e si ferma se fogli
+e PCB non coincidono. \file{set\_revision.py -{}-check} mostra dove è scritta,
+\file{-{}-dry-run X.Y} cosa cambierebbe. Se si passa una versione a
+\file{output\_job.sh} deve essere quella del progetto.
 
 \file{output\_job.sh}, in ordine:
 

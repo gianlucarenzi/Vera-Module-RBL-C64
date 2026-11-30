@@ -49,7 +49,7 @@ of two original demo games, not captures from the board**; `tools/make_demo_shot
 - **U11 WM8524** (C146242) is short at JLCPCB: it is in `jlcpcb-global-sourcing.txt`; choose
   **Global Sourcing** for that row when ordering.
 - The BOM XML comes straight from the KiCad 5 schematic (`utilities/kicadcli`), which stops on
-  parts without annotation; `./output_job.sh 1.0` makes the JLCPCB files.
+  parts without annotation; `./output_job.sh` makes the JLCPCB files (the revision is the `Rev` of the title block, set with `tools/set_revision.py`).
 
 ---
 
@@ -729,7 +729,7 @@ giochi originali, non catture dalla scheda**; le disegna `tools/make_demo_shots.
 - **U11 WM8524** (C146242) scarseggia da JLCPCB: è in `jlcpcb-global-sourcing.txt`; nell'ordine si
   sceglie **Global Sourcing** per quella riga.
 - L'XML della BOM viene direttamente dallo schema KiCad 5 (`utilities/kicadcli`), che si ferma sui
-  componenti non annotati; `./output_job.sh 1.0` produce i file per JLCPCB.
+  componenti non annotati; `./output_job.sh` produce i file per JLCPCB (la revisione è il `Rev` del titolo, si cambia con `tools/set_revision.py`).
 
 ---
 

@@ -19,7 +19,7 @@ In sintesi:
 7. sbroglio
 8. riempimento delle aree e DRC, senza errori né warning
 9. salvataggio del PCB
-10. `./output_job.sh <versione>`
+10. `tools/set_revision.py X.Y` (se la revisione cambia), poi `./output_job.sh`
 11. consegna: zip dei Gerber, BOM e CPL
 
 In questa fase **non** si esportano a mano PDF, BOM, Gerber o CPL da KiCad:
@@ -147,15 +147,26 @@ estremità delle piste come ottagoni): il riferimento resta il DRC.
 
 Il `.kicad_pcb` si salva sempre corretto (DRC pulito) e **con le aree
 riempite**: Gerber, 3D e CPL vengono generati dal file così come è salvato.
-(`REFILL_ZONES=1 ./output_job.sh <versione>` riempie di nuovo le aree solo in
+(`REFILL_ZONES=1 ./output_job.sh` riempie di nuovo le aree solo in
 memoria, senza modificare il file: è un ripiego, non sostituisce il punto 8.)
 
 ## 10. Generazione dei file di produzione
 
 ```sh
+tools/set_revision.py 1.2        # solo se la revisione cambia (KiCad chiuso)
 ./check_jlcpcb_stock.sh          # di nuovo, lo stock cambia nel tempo
-./output_job.sh <versione>       # es. ./output_job.sh 4
+./output_job.sh                  # la revisione la legge dal progetto
 ```
+
+La **revisione del PCB** è una sola: il `Rev` del titolo dello schematico
+radice, lo stesso che compare nel PDF, nel `gbrjob` e nella BOM interattiva.
+`tools/set_revision.py X.Y` la scrive in tutti i fogli, nel titolo del PCB e nei
+title block della netlist, con la data di oggi (e nel testo `PCB V<rev>`, se la
+scheda ne ha uno). Va lanciato con KiCad chiuso e prima di `output_job.sh`, che
+legge la revisione dal progetto e si ferma se fogli e PCB non coincidono.
+`tools/set_revision.py --check` mostra dove è scritta, `--dry-run X.Y` cosa
+cambierebbe. Se si passa una versione a `output_job.sh` deve essere quella del
+progetto. `<versione>` nei nomi dei file qui sotto è questa revisione.
 
 `output_job.sh`, in ordine:
 
