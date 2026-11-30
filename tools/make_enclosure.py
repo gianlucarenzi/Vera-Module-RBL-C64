@@ -289,7 +289,8 @@ def merge_spans(spans, gap=0.0):
 
 def find_flange():
     """The front face of the flange of the biggest connector that crosses the
-    port edge (a DB15, a DB9...) and its screw holes: (y, [(x, z, radius)], z of the middle)."""
+    port edge (a DB15, a DB9...) and its screw holes:
+    (y, [(x, z, radius)], z of the middle, (x0, x1, z0, z1) of the flange)."""
     best = None
     for s in parts:
         b = s.BoundBox
@@ -314,7 +315,7 @@ def find_flange():
                 k = (round(c.x, 1), round(c.z, 1))
                 found[k] = min(r, found.get(k, r))      # the hole of the flange, not the rim around it
     holes = [(x, z, round(r, 2)) for (x, z), r in sorted(found.items())]
-    return yf, holes, zmid
+    return yf, holes, zmid, (fb.XMin, fb.XMax, fb.ZMin, fb.ZMax)
 
 
 panel = None
@@ -376,6 +377,9 @@ if reach:
         b = s.BoundBox
         if is_board(b) or b.YMax < y_edge - 2.0 or b.XLength > 60:
             continue
+        if fl and b.YMax < py0 + 0.05 and b.XMin > fl[3][0] - 0.5 and b.XMax < fl[3][1] + 0.5 \
+                and b.ZMin > fl[3][2] - 0.5 and b.ZMax < fl[3][3] + 0.5:
+            continue            # behind the flange (the body of the DB15, its screw posts): the panel covers it
         yc0 = min(py0 + 0.05, b.YMax - 1.5)
         try:
             p = s.common(box(b.XMin - 1, b.XMax + 1, yc0, b.YMax + 1, b.ZMin - 1, b.ZMax + 1)).BoundBox
