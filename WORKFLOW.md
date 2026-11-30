@@ -180,6 +180,10 @@ progetto. `<versione>` nei nomi dei file qui sotto è questa revisione.
    PCB (`generate_gerbers.py`) → `production/` (svuotata prima);
 6. **BOM interattiva** con il plugin InteractiveHtmlBom e le impostazioni di
    `ibom.config.ini` (`tools/generate_ibom.py`) → `ibom/ibom.html`;
+   subito dopo, le **immagini dei layer di rame** (`tools/render_layers.py`, con
+   gerbv, dai Gerber appena fatti): un PNG per layer, `images/<layer>-L<n>.png`,
+   con Edge.Cuts e Cmts.User sempre accesi e acceso solo quel layer; Cmts.User non
+   è un layer di produzione e si stampa dal PCB con `tools/plot_user_layer.py`;
 7. **PDF dello schematico** con eeplot → `VERA-MODULE-RBL.pdf`;
 8. **scheda in 3D**, STEP e VRML, con kicad-cli → `images/VERA-MODULE-RBL.step`
    e `images/VERA-MODULE-RBL.wrl`;

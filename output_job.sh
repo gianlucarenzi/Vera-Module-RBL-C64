@@ -289,6 +289,21 @@ GERBER_ARGS=()
 echo "Creating the interactive BOM (ibom/ibom.html)"
 ./run_pcbnew.sh tools/generate_ibom.py ${PCBNAME}.kicad_pcb || { echo "Error on creating the interactive BOM."; exit 1; }
 
+# One PNG for each copper layer, images/<layer>-L<n>.png: the outline (Edge.Cuts)
+# and Cmts.User always on, then only that layer, as the Pcbnew screenshots that
+# were made by hand. Drawn by gerbv from the Gerber files just made in production/,
+# so they show what is sent to the manufacturer. Cmts.User is not a production
+# layer: it is plotted from the PCB (pcbnew 5) into a temporary folder.
+echo "Creating the layer images (images/<layer>-L<n>.png)"
+if command -v gerbv >/dev/null 2>&1; then
+	LAYERTMP=$(mktemp -d)
+	./run_pcbnew.sh tools/plot_user_layer.py ${PCBNAME}.kicad_pcb "${LAYERTMP}" >/dev/null 2>&1 || echo "Warning: Cmts.User not plotted: the layer images go without it."
+	${PYTHON3} tools/render_layers.py production images "${LAYERTMP}" || { echo "Error on creating the layer images."; rm -rf "${LAYERTMP}"; exit 1; }
+	rm -rf "${LAYERTMP}"
+else
+	echo "Warning: gerbv not found (apt install gerbv): no layer images."
+fi
+
 echo "Creating PDF..."
 EEPLOT_FILES=(
     ${KILIBPATH}/CCAP0603.lib
