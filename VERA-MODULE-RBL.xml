@@ -2,7 +2,7 @@
 <export version="D">
   <design>
     <source>/home/debian/Progetti/C64/Vera-Module-RBL-C64/VERA-MODULE-RBL.sch</source>
-    <date>Sun 15 Nov 2026 12:05:55 PM CET</date>
+    <date>Mon 30 Nov 2026 07:13:47 AM CET</date>
     <tool>kicadcli 1.2 (KiCad 5 legacy schematic, pcbnew 5)</tool>
     <sheet number="1" name="/" tstamps="/">
       <title_block>
@@ -195,13 +195,6 @@
       <libsource lib="Mechanical" part="MountingHole" description="Mounting Hole without connection"/>
       <sheetpath names="/" tstamps="/"/>
       <tstamp>68FB4D44</tstamp>
-    </comp>
-    <comp ref="LOGO4">
-      <value>RETROCAMPUS</value>
-      <footprint>RetroBitLab:retrocampus_silkscreen_16.9mm_8.3mm</footprint>
-      <libsource lib="RetroBitLab" part="LOGO" description="Any valid LOGO Images can be placed here"/>
-      <sheetpath names="/" tstamps="/"/>
-      <tstamp>6AFB190A</tstamp>
     </comp>
     <comp ref="R5">
       <value>10K</value>

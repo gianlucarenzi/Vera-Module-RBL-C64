@@ -226,15 +226,4 @@ F 3 "~" H 1170 7420 50  0001 C CNN
 	1    1170 7420
 	1    0    0    -1  
 $EndComp
-$Comp
-L RetroBitLab:LOGO LOGO4
-U 1 1 6AFB190A
-P 4785 6300
-F 0 "LOGO4" H 4810 6353 59  0000 L CNN
-F 1 "RETROCAMPUS" H 4810 6248 59  0000 L CNN
-F 2 "RetroBitLab:retrocampus_silkscreen_16.9mm_8.3mm" H 4785 6300 59  0001 C CNN
-F 3 "" H 4785 6300 59  0001 C CNN
-	1    4785 6300
-	1    0    0    -1  
-$EndComp
 $EndSCHEMATC
