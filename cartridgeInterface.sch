@@ -5,8 +5,8 @@ $Descr A3 16535 11693
 encoding utf-8
 Sheet 4 7
 Title "C64 EXPANSION PORT INTERFACE AND BUS LEVEL SHIFTERS"
-Date "2026-11-14"
-Rev "1.0"
+Date "2026-11-30"
+Rev "1.2"
 Comp "RetroBit Lab"
 Comment1 "Gianluca Renzi"
 Comment2 ""

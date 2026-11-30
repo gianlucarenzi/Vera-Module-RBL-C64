@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <export version="D">
   <design>
-    <source>/home/debian/Progetti/C64/Vera-Module-RBL-C64/VERA-MODULE-RBL.sch</source>
-    <date>Mon 30 Nov 2026 07:13:47 AM CET</date>
+    <source>/home/gianluca/Progetti-CVS/C64/Vera-Module-RBL-C64/VERA-MODULE-RBL.sch</source>
+    <date>Mon 30 Nov 2026 11:07:37 AM CET</date>
     <tool>kicadcli 1.2 (KiCad 5 legacy schematic, pcbnew 5)</tool>
     <sheet number="1" name="/" tstamps="/">
       <title_block>
         <title>VERA FPGA Audio &amp; Video Board</title>
         <company>RetroBit Lab</company>
-        <rev>1.0</rev>
-        <date>2026-11-14</date>
+        <rev>1.2</rev>
+        <date>2026-11-30</date>
         <source>VERA-MODULE-RBL.sch</source>
         <comment number="1" value="Gianluca Renzi"/>
         <comment number="2" value=""/>
@@ -21,8 +21,8 @@
       <title_block>
         <title>VERA MODULE AND PROGRAMMING CONNECTOR</title>
         <company>RetroBit Lab</company>
-        <rev>1.0</rev>
-        <date>2026-11-14</date>
+        <rev>1.2</rev>
+        <date>2026-11-30</date>
         <source>vera-fpga.sch</source>
         <comment number="1" value="Gianluca Renzi"/>
         <comment number="2" value=""/>
@@ -34,8 +34,8 @@
       <title_block>
         <title>BUS DECODER</title>
         <company>RetroBit Lab</company>
-        <rev>1.0</rev>
-        <date>2026-11-14</date>
+        <rev>1.2</rev>
+        <date>2026-11-30</date>
         <source>busdecoder.sch</source>
         <comment number="1" value="Gianluca Renzi"/>
         <comment number="2" value=""/>
@@ -47,8 +47,8 @@
       <title_block>
         <title>C64 EXPANSION PORT INTERFACE AND BUS LEVEL SHIFTERS</title>
         <company>RetroBit Lab</company>
-        <rev>1.0</rev>
-        <date>2026-11-14</date>
+        <rev>1.2</rev>
+        <date>2026-11-30</date>
         <source>cartridgeInterface.sch</source>
         <comment number="1" value="Gianluca Renzi"/>
         <comment number="2" value=""/>
@@ -60,8 +60,8 @@
       <title_block>
         <title>uSD Card, FPGA FLASH and AUDIO SECTION</title>
         <company>RetroBit Lab</company>
-        <rev>1.0</rev>
-        <date>2026-11-14</date>
+        <rev>1.2</rev>
+        <date>2026-11-30</date>
         <source>vera-fpga-flash.sch</source>
         <comment number="1" value="Gianluca Renzi"/>
         <comment number="2" value=""/>
@@ -73,8 +73,8 @@
       <title_block>
         <title>POWERSUPPLY and USB</title>
         <company>RetroBit Lab</company>
-        <rev>1.0</rev>
-        <date>2026-11-14</date>
+        <rev>1.2</rev>
+        <date>2026-11-30</date>
         <source>powersupply.sch</source>
         <comment number="1" value="Gianluca Renzi"/>
         <comment number="2" value=""/>
@@ -86,8 +86,8 @@
       <title_block>
         <title>VGA ANALOG AND EXTERNAL VIDEO CONNECTOR</title>
         <company>RetroBit Lab</company>
-        <rev>1.0</rev>
-        <date>2026-11-14</date>
+        <rev>1.2</rev>
+        <date>2026-11-30</date>
         <source>vga-analog.sch</source>
         <comment number="1" value="Gianluca Renzi"/>
         <comment number="2" value=""/>
@@ -4043,37 +4043,37 @@
   </libparts>
   <libraries>
     <library logical="CCAP0805">
-      <uri>/home/debian/Progetti/RetroBitLab-Library/CCAP0805.lib</uri>
+      <uri>/home/gianluca/Progetti/RetroBitLab-Library/CCAP0805.lib</uri>
     </library>
     <library logical="CLED0805">
-      <uri>/home/debian/Progetti/RetroBitLab-Library/CLED0805.lib</uri>
+      <uri>/home/gianluca/Progetti/RetroBitLab-Library/CLED0805.lib</uri>
     </library>
     <library logical="CLED1206">
-      <uri>/home/debian/Progetti/RetroBitLab-Library/CLED1206.lib</uri>
+      <uri>/home/gianluca/Progetti/RetroBitLab-Library/CLED1206.lib</uri>
     </library>
     <library logical="CRES0603">
-      <uri>/home/debian/Progetti/RetroBitLab-Library/CRES0603.lib</uri>
+      <uri>/home/gianluca/Progetti/RetroBitLab-Library/CRES0603.lib</uri>
     </library>
     <library logical="CRES0805">
-      <uri>/home/debian/Progetti/RetroBitLab-Library/CRES0805.lib</uri>
+      <uri>/home/gianluca/Progetti/RetroBitLab-Library/CRES0805.lib</uri>
     </library>
     <library logical="Connector">
-      <uri>/home/debian/.cache/kicad5/library/Connector.lib</uri>
+      <uri>/usr/share/kicad/library/Connector.lib</uri>
     </library>
     <library logical="Device">
-      <uri>/home/debian/.cache/kicad5/library/Device.lib</uri>
+      <uri>/usr/share/kicad/library/Device.lib</uri>
     </library>
     <library logical="Jumper">
-      <uri>/home/debian/.cache/kicad5/library/Jumper.lib</uri>
+      <uri>/usr/share/kicad/library/Jumper.lib</uri>
     </library>
     <library logical="Mechanical">
-      <uri>/home/debian/.cache/kicad5/library/Mechanical.lib</uri>
+      <uri>/usr/share/kicad/library/Mechanical.lib</uri>
     </library>
     <library logical="RetroBitLab">
-      <uri>/home/debian/Progetti/RetroBitLab-Library/RetroBitLab.lib</uri>
+      <uri>/home/gianluca/Progetti/RetroBitLab-Library/RetroBitLab.lib</uri>
     </library>
     <library logical="TCAP3528">
-      <uri>/home/debian/Progetti/RetroBitLab-Library/TCAP3528.lib</uri>
+      <uri>/home/gianluca/Progetti/RetroBitLab-Library/TCAP3528.lib</uri>
     </library>
   </libraries>
   <nets>

@@ -5,8 +5,8 @@ $Descr A4 11693 8268
 encoding utf-8
 Sheet 6 7
 Title "POWERSUPPLY and USB"
-Date "2026-11-14"
-Rev "1.0"
+Date "2026-11-30"
+Rev "1.2"
 Comp "RetroBit Lab"
 Comment1 "Gianluca Renzi"
 Comment2 ""
