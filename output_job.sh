@@ -208,6 +208,25 @@ if [ "${KICADCLI}" == "" ]; then
 	exit 1
 fi
 
+# kicad-cli as a flatpak (the Debian 11 option, ~/bin/kicad-cli): its sandbox
+# sees $HOME but not the host /usr, so the KiCad 5 3D models of KISYS3DMOD
+# (/usr/share/kicad/modules/packages3d) were not found and the VRML and the 3D
+# images came out without most of the parts (resistors, capacitors, regulators,
+# diodes, LEDs, ICs: about 170 models). A copy of the wrapper with the host /usr
+# readable in the sandbox (--filesystem=host-os:ro: it appears as /run/host/usr)
+# and KISYS3DMOD moved to that path.
+if grep -q '^[^#]*flatpak run' "${KICADCLI}" 2>/dev/null; then
+	KICADCLI_DIR=$(mktemp -d)
+	trap 'rm -rf "${KICADCLI_DIR}"' EXIT
+	{
+		echo '#!/bin/bash'
+		echo 'case "${KISYS3DMOD}" in /usr/*|/etc/*) export KISYS3DMOD=/run/host${KISYS3DMOD};; esac'
+		grep -v '^#!' "${KICADCLI}" | sed 's/flatpak run/flatpak run --filesystem=host-os:ro/'
+	} > "${KICADCLI_DIR}/kicad-cli"
+	chmod +x "${KICADCLI_DIR}/kicad-cli"
+	KICADCLI=${KICADCLI_DIR}/kicad-cli
+fi
+
 PCBNAMEOUT=${PCBNAMEOUT}-v${PCBVER}
 
 # L'XML della BOM viene rigenerato ogni volta dagli schematici, cosi' non
