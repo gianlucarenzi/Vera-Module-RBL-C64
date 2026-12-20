@@ -49,12 +49,12 @@ viene committato in `enclosure/` dal workflow stesso.
 
 ```bash
 ./output_job.sh <versione>          # se manca images/VERA-MODULE-RBL.step
-tools/make_enclosure.sh 157         # taglio a y = 157 mm
-tools/make_enclosure.sh 157 --no-anim   # solo i gusci, senza animazione
+tools/make_enclosure.sh 185         # taglio a y = 185 mm
+tools/make_enclosure.sh 185 --no-anim   # solo i gusci, senza animazione
 ```
 
 L'argomento è la **y KiCad (mm) dove finisce l'involucro**; oltre esce la scheda con il
-pettine da inserire nel computer: **157** per questa scheda, che copre tutti i componenti (l'ultimo, R69, arriva a y 155,6) e lascia fuori la scheda nuda e il pettine della porta di espansione (CART1, da y 184 a 195, a sinistra: x 131-187), così l'involucro resta fuori dal C64.
+pettine da inserire nel computer: **185** per questa scheda. La scheda sta tutta dentro l'involucro, compresa la linguetta nuda davanti al pettine, e fuori resta solo il pettine della porta di espansione (CART1: contatti dorati da y 187,3 a 194,9, x 131-187). La parete esterna cade a `ENC_CUT` + 2 mm = y 187, 0,3 mm prima dei contatti.
 
 I passi, che si possono anche lanciare a mano:
 

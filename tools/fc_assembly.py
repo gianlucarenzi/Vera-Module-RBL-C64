@@ -17,7 +17,12 @@
 #   MB        folder of tools/wrl2stl.py (the computer's motherboard)
 #   MB_PLACE  [a, b, c]: motherboard VRML x, y, z -> computer -x+a, -y+b, z+c
 #   MODULE_T  [x, y, z]: the module's translation instead of the teaser's
-#             (the same rotation)
+#             (the same rotation): where the enclosure's origin (KiCad 0, 0)
+#             goes, so it depends on where the PCB's fingers are
+#   MODULE_TIP [x, y, z]: the computer's coordinates of the centre of the
+#             fingers' tip, on the bottom face of the PCB (same rotation as
+#             the teaser's): the translation follows from it, whatever the
+#             shape of the PCB or the place of its edge connector
 import json
 import math
 import os
@@ -137,6 +142,9 @@ part = module(doc, label)
 R, t = place["module_rotation"], place["module_translation"]
 if env.get("MODULE_T"):
     t = json.loads(env["MODULE_T"])
+if env.get("MODULE_TIP"):
+    tip, f = json.loads(env["MODULE_TIP"]), place["finger"]
+    t = [tip[i] - sum(R[i][j] * f[j] for j in range(3)) for i in range(3)]
 mat = App.Matrix(R[0][0], R[0][1], R[0][2], t[0],
                  R[1][0], R[1][1], R[1][2], t[1],
                  R[2][0], R[2][1], R[2][2], t[2],

@@ -27,10 +27,12 @@ case "$(basename "$(pwd)")" in
 	# (within 1 mm), its bottom face on their tops (z 9)
 	MB_PLACE='[213.2, -46.4, 9.8]'
 	# the module in the expansion port (a right angle socket, the slot facing
-	# the rear): fingers centred on it, the board's mid plane on the slot's
-	# (5.5 mm above the motherboard's bottom face), the tip 0.5 mm from the
-	# bottom of the slot
-	MODULE_T='[87.55, -167.6, 14.5]'
+	# the rear): the centre of the fingers' tip on the socket's axis (the same
+	# as it was with the edge connector at x 208 of the PCB: the pose follows
+	# the fingers, not the origin of the PCB), the board's mid plane on the
+	# slot's (5.5 mm above the motherboard's bottom face), the tip 0.5 mm from
+	# the bottom of the slot
+	MODULE_TIP='[-120.7, 25.4, 14.5]'
 	;;
 *XE*)
 	NAME=VERA-RBL-XE COMPUTER=Atari130XE MACHINE=xe
@@ -68,7 +70,7 @@ python3 tools/wrl2stl.py ${MB_WRL} "${TMP}/mb"
 
 echo "[3/3] FreeCAD documents"
 rm -f enclosure/${NAME}-module.FCStd enclosure/${NAME}-in-${COMPUTER}.FCStd
-REPO=$(pwd) NAME=${NAME} COMPUTER=${COMPUTER} CTX=${TMP}/ctx MB=${TMP}/mb MB_PLACE=${MB_PLACE} MODULE_T=${MODULE_T} \
+REPO=$(pwd) NAME=${NAME} COMPUTER=${COMPUTER} CTX=${TMP}/ctx MB=${TMP}/mb MB_PLACE=${MB_PLACE} MODULE_T=${MODULE_T:-} MODULE_TIP=${MODULE_TIP:-} \
 	xvfb-run -a -s "-screen 0 1280x1024x24" freecad tools/fc_assembly.py 2>&1 | grep -E "^FCASM|Error" || true
 rm -f enclosure/*.FCStd1
 for f in ${NAME}-module.FCStd ${NAME}-in-${COMPUTER}.FCStd; do
