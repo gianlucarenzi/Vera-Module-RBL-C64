@@ -50,7 +50,8 @@ case "$(basename "$(pwd)")" in
 *)
 	echo "no computer for $(basename "$(pwd)")"; exit 1 ;;
 esac
-# (the teaser's pose differs: tools/desk_scene.py, tools/render_enclosure.py)
+# (the teaser's pose is the same for the C64: "insert", "lift" and "slot_cart_x" in
+# tools/desk_scene.py; the XE one differs: tools/desk_scene.py, tools/render_enclosure.py)
 
 for f in ${MB_WRL} enclosure/${NAME}-enclosure-backpanel.FCStd; do
 	[ -s "$f" ] || { echo "$f missing"; exit 1; }

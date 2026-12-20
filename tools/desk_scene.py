@@ -480,7 +480,12 @@ C64 = {
     # the function keys by 8, fn_dz more than the others)
     "fn_dz": 2.0,
     # the expansion port opening at the rear, right of who types: centre x, z
-    "slot_cart_x": -122.5, "slot_z": 14.0,
+    "slot_cart_x": -120.7, "slot_z": 14.0,
+    # the module as plugged in by hand in FreeCAD (enclosure/VERA-RBL-C64-in-C64.FCStd,
+    # the motherboard's socket): the fingers' tip 25.4 mm past the rear edge, 0.5 mm
+    # from the bottom of the slot, on the socket's axis (x above), the board's bottom
+    # face 14.5 mm above the table (lift 10.2: the case is 4.3 mm lower than the board)
+    "insert": 25.4, "lift": 10.2,
     # the power LED hole in the top, right of who types
     "led_at": (-157.0, 32.0, 72.3),
     "crt_at": (235, -250, 0), "flat_at": (-245, -250, 0),
