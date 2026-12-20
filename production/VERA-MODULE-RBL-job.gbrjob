@@ -7,7 +7,7 @@
       "Application": "Pcbnew",
       "Version":     "5.1.9+dfsg1-1+deb11u1"
     },
-    "CreationDate":  "2026-11-30T11:07:38+01:00"
+    "CreationDate":  "2026-12-20T16:26:46+01:00"
   },
   "GeneralSpecs":
   {
@@ -19,8 +19,8 @@
     },
     "Size":
     {
-      "X": 143.150,
-      "Y": 145.650
+      "X": 144.650,
+      "Y": 147.650
     },
     "LayerNumber": 4,
     "BoardThickness":  1.600
@@ -33,8 +33,8 @@
       "PadToTrack":  0.150,
       "TrackToTrack":  0.150,
       "MinLineWidth":  0.200,
-      "TrackToRegion":  0.150,
-      "RegionToRegion":  0.150
+      "TrackToRegion":  0.508,
+      "RegionToRegion":  0.508
     },
     {
       "Layers": "Inner",
@@ -42,8 +42,8 @@
       "PadToTrack":  0.150,
       "TrackToTrack":  0.150,
       "MinLineWidth":  0.200,
-      "TrackToRegion":  0.150,
-      "RegionToRegion":  0.150
+      "TrackToRegion":  0.508,
+      "RegionToRegion":  0.508
     }
   ],
   "FilesAttributes":

@@ -1,5 +1,5 @@
 Drill report for /home/gianluca/Progetti-CVS/C64/Vera-Module-RBL-C64/VERA-MODULE-RBL.kicad_pcb
-Created on Mon Nov 30 11:07:38 2026
+Created on Sun Dec 20 16:26:46 2026
 
 Copper Layer Stackup:
     =============================================================
@@ -13,13 +13,13 @@ Drill file 'VERA-MODULE-RBL-PTH.drl' contains
     plated through holes:
     =============================================================
     T1  0.20mm  0.008"  (25 holes)
-    T2  0.40mm  0.016"  (633 holes)
+    T2  0.40mm  0.016"  (647 holes)
     T3  0.65mm  0.026"  (4 holes)  (with 4 slots)
     T4  1.00mm  0.039"  (2 holes)
     T5  1.10mm  0.043"  (15 holes)
     T6  3.25mm  0.128"  (2 holes)
 
-    Total plated holes count 681
+    Total plated holes count 695
 
 
 Drill file 'VERA-MODULE-RBL-NPTH.drl' contains
