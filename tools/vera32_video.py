@@ -18,7 +18,8 @@ Environment (all optional):
   VERA32_DIR      the folder with the files of the bottom case (default enclosure/VERA32):
                   <Name>-bottom[-left|-right]-VERA32.stl, <Name>-top-right-VERA32.stl (C64),
                   <Name>-layout.json, VERA32-board.wrl.gz, vera32-board.json
-  HDMI_DIR        the VERA-HDMI-Expansion project (default ../Vera-HDMI-Expansion)
+  HDMI_DIR        the VERA-HDMI-Expansion project (default ../Vera-HDMI-Expansion); RENDER_HDMI_WRL: its VRML,
+                  (its images/*.wrl are in Git LFS: the workflow fetches it, see the job hdmi)
   DESK_ASSETS     the 3D models of the 130XE (3DRepo/Atari/XE)
   DESK_SCREENS    the folder of tools/make_screens.py (default screens)
   RENDER_ENGINE   cycles (default), eevee or workbench (fast test)

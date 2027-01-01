@@ -86,6 +86,24 @@ jobs:
           EOF
           cat "$GITHUB_OUTPUT"
 
+  hdmi:
+    # the VRML of the VERA-HDMI-Expansion board: in Git LFS in its repository, so a checkout gives only the pointer;
+    # fetched once here (from the media address of the public repository), not by every frames job
+    runs-on: ubuntu-latest
+    steps:
+      - name: VRML of the HDMI board
+        run: |
+          mkdir -p hdmi
+          curl -fsSL -o hdmi/VERA-HDMI-Expansion.wrl \
+            "https://media.githubusercontent.com/media/${HDMI_REPO}/master/images/VERA-HDMI-Expansion.wrl"
+          head -c 12 hdmi/VERA-HDMI-Expansion.wrl | grep -q '#VRML' || { echo "::error::not a VRML file (Git LFS pointer?)"; exit 1; }
+          ls -l hdmi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hdmi
+          path: hdmi/*.wrl
+          retention-days: 3
+
   screens:
     # the key legends and the screens of tools/make_screens.py
     runs-on: ubuntu-latest
@@ -107,7 +125,7 @@ jobs:
           retention-days: 3
 
   frames:
-    needs: [plan, screens]
+    needs: [plan, screens, hdmi]
     runs-on: ubuntu-latest
     container: debian:latest
     timeout-minutes: 300
@@ -143,10 +161,6 @@ jobs:
           tar -xJf "$RUNNER_TEMP/blender.tar.xz" -C /opt
           rm -f "$RUNNER_TEMP/blender.tar.xz"
       - uses: actions/checkout@v4
-      - uses: actions/checkout@v4
-        with:
-          repository: ${{ env.HDMI_REPO }}
-          path: Vera-HDMI-Expansion
       - name: Key for 3DRepo (the 130XE covers and keys)
         id: token
         env:
@@ -169,10 +183,14 @@ jobs:
         with:
           name: screens
           path: screens
+      - uses: actions/download-artifact@v4
+        with:
+          name: hdmi
+          path: hdmi
       - name: Frames ${{ matrix.range }}
         env:
           VIDEO_MACHINE: ${{ needs.plan.outputs.machine }}
-          HDMI_DIR: ${{ github.workspace }}/Vera-HDMI-Expansion
+          RENDER_HDMI_WRL: ${{ github.workspace }}/hdmi/VERA-HDMI-Expansion.wrl
           DESK_ASSETS: ${{ github.workspace }}/3DRepo/Atari/XE
           DESK_SCREENS: ${{ github.workspace }}/screens
           RENDER_FLOOR: ${{ inputs.floor }}
