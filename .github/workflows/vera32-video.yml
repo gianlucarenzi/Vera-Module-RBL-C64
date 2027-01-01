@@ -1,0 +1,226 @@
+# Presentation video of the VERA32 in the bottom case of this computer: the
+# bottom case, the VERA32 board coming down, the standoffs and the screws of
+# H5 and H6, the VERA-HDMI-Expansion board, the four M3x6 screws, the top
+# cover with the original keyboard closing everything, a turn of 360 degrees
+# of the camera 45 degrees above. tools/vera32_video.py (Blender, Cycles) in
+# chunks of frames over many parallel jobs (as the Video workflow), then
+# tools/make_vera32_video.sh: MP4 and GIF with captions. By hand only:
+# Actions > VERA32 video > Run workflow. Results in the "vera32-video" artifact.
+#
+# It needs enclosure/VERA32 of this project (the bottom case, the layout, the
+# VERA32 board VRML: tools/computer_bottom/video/pack_board.py of the VERA32
+# project made VERA32-board.wrl.gz and vera32-board.json). For the Atari 130XE
+# it needs the 3D models of the private repository 3DRepo: the private half
+# of a read-only deploy key of 3DRepo in the secret THREEDREPO_KEY (as the
+# Video workflow).
+name: VERA32 video
+
+on:
+  workflow_dispatch:
+    inputs:
+      seconds:
+        description: "video length (s), 35 is the timeline as designed"
+        default: "35"
+      fps:
+        description: "frames per second"
+        default: "24"
+      samples:
+        description: "Cycles samples (with the denoiser)"
+        default: "64"
+      resolution:
+        description: "WxH"
+        default: 1920x1080
+      jobs:
+        description: "parallel render jobs (at most 20 on a free account)"
+        default: "20"
+      floor:
+        description: "table under the computer"
+        type: choice
+        options: [oak, pine, grey]
+        default: oak
+      captions:
+        description: "a caption for every step"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+env:
+  HDMI_REPO: gianlucarenzi/Vera-HDMI-Expansion
+  ASSETS_REPO: gianlucarenzi/3DRepo
+  # the official build: the Debian one has no OpenImageDenoise (denoiser)
+  BLENDER: blender-4.2.23-linux-x64
+  BLENDER_URL: https://download.blender.org/release/Blender4.2/blender-4.2.23-linux-x64.tar.xz
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      chunks: ${{ steps.plan.outputs.chunks }}
+      total: ${{ steps.plan.outputs.total }}
+      machine: ${{ steps.plan.outputs.machine }}
+    steps:
+      - id: plan
+        env:
+          SECONDS_: ${{ inputs.seconds }}
+          FPS: ${{ inputs.fps }}
+          JOBS: ${{ inputs.jobs }}
+          NAME: ${{ github.event.repository.name }}
+        run: |
+          python3 - <<'EOF' >> "$GITHUB_OUTPUT"
+          # chunks "1-42", "43-84" ...: the frames of every job
+          import json, os
+          fps = int(os.environ["FPS"])
+          total = round(float(os.environ["SECONDS_"]) * fps)
+          jobs = max(1, min(int(os.environ["JOBS"]), total))
+          step = -(-total // jobs)
+          chunks = ["%d-%d" % (a, min(a + step - 1, total)) for a in range(1, total + 1, step)]
+          print("chunks=" + json.dumps(chunks))
+          print("total=%d" % total)
+          print("machine=" + ("xe" if "XE" in os.environ["NAME"].upper() else "c64"))
+          EOF
+          cat "$GITHUB_OUTPUT"
+
+  screens:
+    # the key legends and the screens of tools/make_screens.py
+    runs-on: ubuntu-latest
+    container: debian:latest
+    timeout-minutes: 20
+    steps:
+      - name: Packages (Pillow, fonts)
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            git ca-certificates python3 python3-pil fonts-dejavu-core
+      - uses: actions/checkout@v4
+      - name: Screens and legends
+        run: python3 tools/make_screens.py screens
+      - uses: actions/upload-artifact@v4
+        with:
+          name: screens
+          path: screens/*
+          retention-days: 3
+
+  frames:
+    needs: [plan, screens]
+    runs-on: ubuntu-latest
+    container: debian:latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: true
+      matrix:
+        range: ${{ fromJSON(needs.plan.outputs.chunks) }}
+    steps:
+      - name: Packages (libraries of the official Blender)
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            git ca-certificates curl xz-utils zstd openssh-client \
+            libx11-6 libxi6 libxxf86vm1 libxfixes3 libxrender1 libxkbcommon0 libsm6 libice6 \
+            libgl1 libegl1 libglu1-mesa libwayland-client0 libwayland-cursor0 libwayland-egl1 libdecor-0-0
+      - name: Blender (cached)
+        id: blender
+        uses: actions/cache@v4
+        with:
+          path: /opt/${{ env.BLENDER }}
+          key: ${{ env.BLENDER }}
+      - name: Download Blender
+        if: steps.blender.outputs.cache-hit != 'true'
+        # 20 parallel jobs: download.blender.org answers 403 now and then, so
+        # retry with a random pause; to a file first (a retry in a pipe into
+        # tar would feed it a truncated stream)
+        run: |
+          for i in 1 2 3 4 5 6 7 8; do
+            curl -fsSL -o "$RUNNER_TEMP/blender.tar.xz" "$BLENDER_URL" && break
+            echo "download failed (try $i), pause"
+            sleep $((RANDOM % 20 + i * 15))
+          done
+          tar -xJf "$RUNNER_TEMP/blender.tar.xz" -C /opt
+          rm -f "$RUNNER_TEMP/blender.tar.xz"
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ env.HDMI_REPO }}
+          path: Vera-HDMI-Expansion
+      - name: Key for 3DRepo (the 130XE covers and keys)
+        id: token
+        env:
+          TOKEN: ${{ secrets.THREEDREPO_KEY }}
+          MACHINE: ${{ needs.plan.outputs.machine }}
+        run: |
+          if [ -n "$TOKEN" ]; then echo "ok=true" >> "$GITHUB_OUTPUT"; fi
+          if [ -z "$TOKEN" ] && [ "$MACHINE" = xe ]; then
+            echo "::error::the 130XE needs the secret THREEDREPO_KEY (a read-only deploy key of 3DRepo)"
+            exit 1
+          fi
+      - uses: actions/checkout@v4
+        if: steps.token.outputs.ok == 'true' && needs.plan.outputs.machine == 'xe'
+        with:
+          repository: ${{ env.ASSETS_REPO }}
+          ssh-key: ${{ secrets.THREEDREPO_KEY }}
+          path: 3DRepo
+          sparse-checkout: Atari/XE
+      - uses: actions/download-artifact@v4
+        with:
+          name: screens
+          path: screens
+      - name: Frames ${{ matrix.range }}
+        env:
+          VIDEO_MACHINE: ${{ needs.plan.outputs.machine }}
+          HDMI_DIR: ${{ github.workspace }}/Vera-HDMI-Expansion
+          DESK_ASSETS: ${{ github.workspace }}/3DRepo/Atari/XE
+          DESK_SCREENS: ${{ github.workspace }}/screens
+          RENDER_FLOOR: ${{ inputs.floor }}
+          RENDER_SAMPLES: ${{ inputs.samples }}
+          RENDER_RES: ${{ inputs.resolution }}
+          RENDER_FPS: ${{ inputs.fps }}
+          RENDER_SECONDS: ${{ inputs.seconds }}
+          RENDER_FRAMES: ${{ matrix.range }}
+          RENDER_FRAMES_DIR: ${{ github.workspace }}/frames
+        run: |
+          export PATH="/opt/$BLENDER:$PATH"
+          blender -b --python-exit-code 1 -P tools/vera32_video.py | grep -vE "^Fra:"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frames-${{ matrix.range }}
+          path: frames/*.png
+          retention-days: 3
+          compression-level: 0
+
+  video:
+    needs: [plan, frames]
+    runs-on: ubuntu-latest
+    container: debian:latest
+    timeout-minutes: 60
+    steps:
+      - name: Packages (ffmpeg, fonts)
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            git ca-certificates ffmpeg fonts-dejavu-core python3
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: frames-*
+          path: frames
+          merge-multiple: true
+      - name: MP4 and GIF
+        env:
+          FPS: ${{ inputs.fps }}
+          VIDEO_SECONDS: ${{ inputs.seconds }}
+          CAPTIONS: ${{ inputs.captions && '1' || '0' }}
+          NAME: ${{ github.event.repository.name }}
+          MACHINE: ${{ needs.plan.outputs.machine }}
+        run: |
+          test "$(ls frames/f*.png | wc -l)" -eq "${{ needs.plan.outputs.total }}"
+          tools/make_vera32_video.sh frames "video/$NAME-VERA32" "$MACHINE"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vera32-video
+          path: video/*
+          if-no-files-found: error
